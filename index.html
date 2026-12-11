@@ -288,15 +288,28 @@
             object-fit: contain;
         }
 
-        /* --- 2. Invitation Content Area --- */
+        /* --- 2. Invitation Content Area (Preload di balik layar agar tidak blank merah) --- */
         #invitation-content {
-            display: none; 
+            position: absolute;
+            top: 0;
+            left: 0;
             width: 100%;
             height: 100%;
             overflow-y: auto;
             overflow-x: hidden;
             background-color: #39040a;
-            -webkit-overflow-scrolling: touch; 
+            -webkit-overflow-scrolling: touch;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        #invitation-content.opened {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            z-index: 60;
         }
 
         /* --- SIDE CONTROLS CONTAINER --- */
@@ -1068,7 +1081,6 @@
             }
 
             #invitation-content {
-                display: none;
                 width: 100% !important;
                 height: 100% !important;
                 overflow-y: auto !important;
@@ -1079,7 +1091,7 @@
 </head>
 <body>
 
-    <audio id="bg-music" src="lagu.mp3" loop></audio>
+    <audio id="bg-music" src="lagu.mp3" loop preload="metadata"></audio>
 
     <div class="app-container">
 
@@ -1120,7 +1132,7 @@
             
             <!-- HALAMAN 1 (we.mp4 9:16 BEKU LANGSUNG DI DETIK AKHIR) -->
             <section class="page mp4-page-9-16" id="page1">
-                <video id="vid-page1" class="mp4-asset-direct scroll-mp4-freeze" src="we.mp4" muted playsinline webkit-playsinline preload="auto"></video>
+                <video id="vid-page1" class="mp4-asset-direct scroll-mp4-freeze" src="we.mp4" poster="poster-we.jpg" muted playsinline webkit-playsinline preload="auto"></video>
                 
                 <div class="swipe-indicator" id="swipe-indicator">
                     <span class="swipe-text">Scroll</span>
@@ -1132,18 +1144,18 @@
 
             <!-- HALAMAN 2 (arrum.mp4 9:16 BEKU LANGSUNG DI DETIK AKHIR) -->
             <section class="page mp4-page-9-16" id="page2">
-                <video id="vid-page2" class="mp4-asset-direct scroll-mp4-freeze" src="arrum.mp4" muted playsinline webkit-playsinline preload="auto"></video>
+                <video id="vid-page2" class="mp4-asset-direct scroll-mp4-freeze" src="arrum.mp4" poster="poster-arrum.jpg" muted playsinline webkit-playsinline preload="metadata"></video>
             </section>
 
             <!-- HALAMAN 3 (nama.mp4 9:16 BEKU LANGSUNG DI DETIK AKHIR) -->
             <section class="page mp4-page-9-16" id="page3">
-                <video id="vid-page3" class="mp4-asset-direct scroll-mp4-freeze" src="nama.mp4" muted playsinline webkit-playsinline preload="auto"></video>
+                <video id="vid-page3" class="mp4-asset-direct scroll-mp4-freeze" src="nama.mp4" poster="poster-nama.jpg" muted playsinline webkit-playsinline preload="metadata"></video>
             </section>
 
             <!-- HALAMAN 4 (RASIO 9:20, MP4 PART 1 -> MP4 PART 2 LOOP, MAPS TENGAH CUSTOM, COUNTDOWN BAWAH PUTIH) -->
             <section class="page" id="page4">
-                <video id="p4-video-1" class="p4-video-layer" src="waktu.mp4" muted playsinline webkit-playsinline preload="auto"></video>
-                <video id="p4-video-2" class="p4-video-layer" src="waktu2.mp4" muted loop playsinline webkit-playsinline preload="auto"></video>
+                <video id="p4-video-1" class="p4-video-layer" src="waktu.mp4" poster="poster-waktu.jpg" muted playsinline webkit-playsinline preload="metadata"></video>
+                <video id="p4-video-2" class="p4-video-layer" src="waktu2.mp4" muted loop playsinline webkit-playsinline preload="none"></video>
 
                 <!-- Tombol Maps di Tengah -->
                 <a href="https://maps.app.goo.gl/nMcstwb2LMAiBTYq6?g_st=ac" target="_blank" class="p4-maps-link">
@@ -1173,7 +1185,7 @@
 
             <!-- HALAMAN TAMBAHAN SEBELUM GALERI (MP4 9:16 BEKU LANGSUNG DI DETIK AKHIR) -->
             <section class="page mp4-page-9-16" id="page-before-gallery">
-                <video id="vid-page-before-gallery" class="mp4-asset-direct scroll-mp4-freeze" src="lovestory.mp4" muted playsinline webkit-playsinline preload="auto"></video>
+                <video id="vid-page-before-gallery" class="mp4-asset-direct scroll-mp4-freeze" src="lovestory.mp4" poster="poster-lovestory.jpg" muted playsinline webkit-playsinline preload="metadata"></video>
             </section>
 
             <!-- HALAMAN 5 (GALERI RASIO 9:24, BG3.PNG, JUDUL KECIL ~7% DI ATAS + PEMBATAS + 8 FOTO CUSTOM) -->
@@ -1303,7 +1315,7 @@
 
             <!-- HALAMAN TERAKHIR (terimakasih.mp4 9:16 BEKU LANGSUNG DI DETIK AKHIR) -->
             <section class="page normal-flow-page mp4-page-9-16" id="page13">
-                <video id="vid-page13" class="mp4-asset-direct scroll-mp4-freeze" src="terimakasih.mp4" muted playsinline webkit-playsinline preload="auto"></video>
+                <video id="vid-page13" class="mp4-asset-direct scroll-mp4-freeze" src="terimakasih.mp4" poster="poster-terimakasih.jpg" muted playsinline webkit-playsinline preload="metadata"></video>
             </section>
 
             <!-- FOOTER LOGO -->
@@ -1437,7 +1449,7 @@
             }
 
             cover.style.display = 'none';
-            content.style.display = 'block';
+            content.classList.add('opened');
             content.scrollTop = 0;
 
             const vidWe = document.getElementById('vid-page1');
@@ -1459,7 +1471,6 @@
             freezeVideos.forEach(video => {
                 video.loop = false;
                 video.pause();
-                video.load();
                 video.addEventListener('loadedmetadata', () => {
                     if (video.dataset.started !== "true") {
                         video.currentTime = 0;
@@ -1480,7 +1491,6 @@
 
             vid1.loop = false;
             vid1.pause();
-            vid1.load();
             vid1.addEventListener('loadedmetadata', () => {
                 if (vid1.dataset.started !== "true") {
                     vid1.currentTime = 0;
@@ -1489,6 +1499,7 @@
             vid1.addEventListener('ended', () => {
                 vid1.pause();
                 vid1.dataset.finished = "true";
+                vid2.preload = "auto";
                 vid2.classList.add('active');
                 vid2.play().catch(e => console.log("Autoplay part 2:", e));
             });
@@ -1605,6 +1616,7 @@
                     if (target.classList.contains('scroll-mp4-freeze')) {
                         if (entry.isIntersecting && target.dataset.started !== "true") {
                             target.dataset.started = "true";
+                            target.preload = "auto";
                             target.currentTime = 0;
                             target.play().catch(e => console.log("Video play blocked:", e));
                         }
@@ -1616,7 +1628,10 @@
                         if (entry.isIntersecting && target.dataset.started !== "true") {
                             target.dataset.started = "true";
                             const vid1 = document.getElementById('p4-video-1');
+                            const vid2 = document.getElementById('p4-video-2');
+                            if (vid2) vid2.preload = "auto";
                             if (vid1) {
+                                vid1.preload = "auto";
                                 vid1.currentTime = 0;
                                 vid1.play().catch(e => console.log("P4 vid1 play blocked:", e));
                             }
